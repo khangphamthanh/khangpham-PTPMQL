@@ -1,0 +1,37 @@
+@using DemoMVC.Models
+@{
+    ViewData["Title"] = "User roles";
+    var users = (IEnumerable<UserRoleViewModel>)ViewBag.UserRoles;
+}
+<h1>User roles</h1>
+@if (TempData["RoleMessage"] is string message) { <div class="alert alert-success">@message</div> }
+@if (TempData["RoleError"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="UserRoles" method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Search by email" /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+</form>
+@foreach (var user in users)
+{
+    <form asp-action="SaveUserRoles" method="post" class="card card-body mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="userId" value="@user.UserId" />
+        <strong>@user.Email</strong>
+        <div class="d-flex flex-wrap gap-3 my-2">
+        @foreach (var role in user.AvailableRoles)
+        {
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="roles" value="@role" checked="@user.SelectedRoles.Contains(role)" />
+                <span class="form-check-label">@role</span>
+            </label>
+        }
+        </div>
+        <button class="btn btn-primary align-self-start">Save roles</button>
+    </form>
+}
+<nav aria-label="User pages">
+    <ul class="pagination">
+        <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")"><a class="page-link" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-searchString="@ViewBag.SearchString">Previous</a></li>
+        <li class="page-item disabled"><span class="page-link">@ViewBag.CurrentPage / @ViewBag.TotalPages</span></li>
+        <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")"><a class="page-link" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-searchString="@ViewBag.SearchString">Next</a></li>
+    </ul>
+</nav>

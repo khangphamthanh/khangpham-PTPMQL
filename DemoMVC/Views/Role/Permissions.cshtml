@@ -1,0 +1,32 @@
+@model DemoMVC.Models.RolePermissionViewModel
+@{
+    ViewData["Title"] = "Role permissions";
+}
+<h1>Permissions: @Model.RoleName</h1>
+<form asp-action="Permissions" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="RoleId" />
+    <input type="hidden" asp-for="RoleName" />
+    <div class="mb-3">
+        @foreach (var group in Model.Permissions.GroupBy(permission => permission.Controller))
+        {
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="float-none w-auto px-2">@group.Key</legend>
+                @for (var index = 0; index < group.Count(); index++)
+                {
+                    var permission = group.ElementAt(index);
+                    var absoluteIndex = Model.Permissions.IndexOf(permission);
+                    <div class="form-check">
+                        <input type="hidden" name="Permissions[@absoluteIndex].Controller" value="@permission.Controller" />
+                        <input type="hidden" name="Permissions[@absoluteIndex].Action" value="@permission.Action" />
+                        <input type="hidden" name="Permissions[@absoluteIndex].Value" value="@permission.Value" />
+                        <input class="form-check-input" type="checkbox" name="Permissions[@absoluteIndex].Selected" value="true" checked="@permission.Selected" id="permission-@absoluteIndex" />
+                        <label class="form-check-label" for="permission-@absoluteIndex">@permission.Action</label>
+                    </div>
+                }
+            </fieldset>
+        }
+    </div>
+    <button class="btn btn-primary">Save permissions</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>

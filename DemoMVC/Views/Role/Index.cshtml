@@ -1,0 +1,56 @@
+@model IReadOnlyList<Microsoft.AspNetCore.Identity.IdentityRole>
+@{
+    ViewData["Title"] = "Roles";
+}
+<h1>Roles</h1>
+@if (TempData["RoleMessage"] is string message) { <div class="alert alert-success">@message</div> }
+@if (TempData["RoleError"] is string error) { <div class="alert alert-danger">@error</div> }
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Search roles" /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button></div>
+</form>
+<form asp-action="Create" method="post" class="row g-2 mb-3">
+    @Html.AntiForgeryToken()
+    <div class="col-auto"><input name="name" class="form-control" required maxlength="256" placeholder="New role name" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Create role</button></div>
+</form>
+<table class="table table-striped">
+    <thead><tr><th>Role</th><th>Permissions</th><th>Rename</th><th>Delete</th></tr></thead>
+    <tbody>
+    @foreach (var role in Model)
+    {
+        <tr>
+            <td>@role.Name</td>
+            <td><a asp-action="Permissions" asp-route-roleId="@role.Id">Manage permissions</a></td>
+            <td>
+                <form asp-action="Edit" method="post" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@role.Id" />
+                    <input name="name" value="@role.Name" class="form-control" required maxlength="256" />
+                    <button class="btn btn-outline-secondary">Save</button>
+                </form>
+            </td>
+            <td>
+                <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this role?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@role.Id" />
+                    <button class="btn btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<nav aria-label="Role pages">
+    <ul class="pagination">
+        <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+            <a class="page-link" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-searchString="@ViewBag.SearchString">Previous</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">@ViewBag.CurrentPage / @ViewBag.TotalPages</span></li>
+        <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+            <a class="page-link" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-searchString="@ViewBag.SearchString">Next</a>
+        </li>
+    </ul>
+</nav>
+<a asp-action="UserRoles" class="btn btn-secondary">Assign user roles</a>
