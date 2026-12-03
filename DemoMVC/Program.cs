@@ -35,6 +35,7 @@ else
     builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, LoggingEmailSender>();
 }
 builder.Services.AddScoped<DynamicPermissionFilter>();
+builder.Services.AddScoped<ExcelImportService>();
 builder.Services.AddSingleton<PermissionCatalog>();
 builder.Services.AddMemoryCache();
 

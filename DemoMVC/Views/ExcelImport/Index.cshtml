@@ -1,0 +1,46 @@
+@model DemoMVC.Models.ExcelImportViewModel
+@{
+    ViewData["Title"] = "Excel import";
+}
+<h1>Excel import</h1>
+<p>Only business data tables are available. Identity tables are never imported or modified.</p>
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+@if (Model.Result is not null)
+{
+    <div class="alert @(Model.Result.Errors.Count == 0 ? "alert-success" : "alert-warning")">
+        <strong>@Model.Result.Succeeded rows imported successfully; @Model.Result.Errors.Count rows reported errors.</strong>
+        @if (Model.Result.Errors.Count > 0)
+        {
+            <ul class="mb-0">
+                @foreach (var error in Model.Result.Errors) { <li>@error</li> }
+            </ul>
+        }
+    </div>
+}
+<form asp-action="Preview" method="post" enctype="multipart/form-data" class="card card-body">
+    @Html.AntiForgeryToken()
+    <div class="mb-3">
+        <label for="table" class="form-label">Business table</label>
+        <select name="table" id="table" class="form-select" required>
+            <option value="Students" selected="@(Model.Table == "Students")">Students</option>
+            <option value="Departments" selected="@(Model.Table == "Departments")">Departments</option>
+            <option value="Disciplines" selected="@(Model.Table == "Disciplines")">Disciplines</option>
+            <option value="FormOfTrainings" selected="@(Model.Table == "FormOfTrainings")">FormOfTrainings</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="file" class="form-label">.xlsx file (up to 10 MB)</label>
+        <input type="file" name="file" id="file" class="form-control" accept=".xlsx" required />
+    </div>
+    <button class="btn btn-primary align-self-start">Upload and review</button>
+</form>
+<h2 class="h4 mt-4">Templates</h2>
+<div class="d-flex flex-wrap gap-2">
+    <a asp-action="Template" asp-route-table="Students" class="btn btn-outline-secondary">Students template</a>
+    <a asp-action="Template" asp-route-table="Departments" class="btn btn-outline-secondary">Departments template</a>
+    <a asp-action="Template" asp-route-table="Disciplines" class="btn btn-outline-secondary">Disciplines template</a>
+    <a asp-action="Template" asp-route-table="FormOfTrainings" class="btn btn-outline-secondary">FormOfTrainings template</a>
+</div>

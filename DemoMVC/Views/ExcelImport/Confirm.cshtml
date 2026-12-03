@@ -1,0 +1,15 @@
+@model DemoMVC.Models.ExcelImportViewModel
+@{
+    ViewData["Title"] = "Confirm Excel import";
+}
+<h1>Confirm import</h1>
+<p>Table: <strong>@Model.Table</strong>; data rows: <strong>@Model.RowCount</strong>.</p>
+<p>Choose whether to replace all current records in this table or append non-duplicate rows. The selected operation runs in a database transaction.</p>
+<p>Columns: @string.Join(", ", Model.Columns)</p>
+<form asp-action="Confirm" method="post" class="d-flex gap-2">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="token" value="@Model.Token" />
+    <button class="btn btn-danger" name="mode" value="overwrite">Overwrite table</button>
+    <button class="btn btn-primary" name="mode" value="append">Append new rows</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
